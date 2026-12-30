@@ -1,6 +1,7 @@
 import { bookingCopy, site } from "@/content/site";
-import { Button, SectionHeading } from "@/components/ui/Button";
+import { buttonClass, SectionHeading } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { DemoNote } from "@/components/DemoNote";
 import { BookingForm } from "@/components/BookingForm";
 
 export function Booking() {
@@ -18,14 +19,14 @@ export function Booking() {
             <p className="mt-3 font-display text-3xl font-bold">{site.offer.price}</p>
             <p className="mt-3 text-lg">{site.offer.text}</p>
             <div className="mt-8 flex flex-col items-start gap-3">
-              <Button href={site.contact.phoneHref}>
+              <DemoNote note="call" className={buttonClass()}>
                 <Icon name="phone" className="size-5" />
                 {bookingCopy.call} {site.contact.phone}
-              </Button>
-              <Button href={site.contact.whatsappHref} variant="ghost" external>
+              </DemoNote>
+              <DemoNote note="whatsapp" className={buttonClass("ghost")}>
                 <Icon name="whatsapp" className="size-5 text-brand" />
                 {bookingCopy.whatsapp}
-              </Button>
+              </DemoNote>
             </div>
           </div>
           <BookingForm />

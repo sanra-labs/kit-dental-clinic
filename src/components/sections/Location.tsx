@@ -1,5 +1,6 @@
 import { site } from "@/content/site";
-import { Button, SectionHeading } from "@/components/ui/Button";
+import { Button, buttonClass, SectionHeading } from "@/components/ui/Button";
+import { DemoNote } from "@/components/DemoNote";
 import { Icon } from "@/components/ui/Icon";
 
 // Illustrative map only – the clinic is fictional, so no real map tiles or coordinates.
@@ -73,9 +74,9 @@ export function Location() {
               ))}
             </ul>
             <div className="mt-6 flex flex-col gap-3">
-              <Button href={site.contact.phoneHref} variant="secondary">
+              <DemoNote note="call" className={buttonClass("secondary")}>
                 <Icon name="phone" className="size-5" /> Call the clinic
-              </Button>
+              </DemoNote>
               <Button href="#booking" variant="ghost">
                 Book a visit
               </Button>

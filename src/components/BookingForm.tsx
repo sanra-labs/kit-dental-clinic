@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { bookingCopy as copy, services } from "@/content/site";
+import { SLOT_EVENT, type SlotChoice } from "@/lib/slot-event";
+import { formatTime, indiaTime, periodOf, periodsFor, type Period } from "@/lib/slots";
 
 type Field = keyof typeof copy.labels;
 type Payload = Record<Field, string>;
@@ -9,16 +11,46 @@ type Errors = Partial<Record<Field, string>>;
 const inputClass =
   "mt-2 min-h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-3 py-2 text-ink";
 
-function today() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const allPeriods: Period[] = ["Morning", "Afternoon", "Evening"];
+const isDate = (value: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+
+/** Every part of the day until a date is chosen, then only the ones that are open. */
+function openPeriods(date: string) {
+  return isDate(date) ? periodsFor(date, indiaTime(new Date())) : allPeriods;
 }
 
 export function BookingForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<Payload | null>(null);
+  const [service, setService] = useState("");
+  const [date, setDate] = useState("");
+  const [period, setPeriod] = useState("");
+  // Exact time picked in the hero. Changing the date or part of the day clears it.
+  const [time, setTime] = useState("");
   const busy = useRef(false);
+  const periods = openPeriods(date);
+
+  useEffect(() => {
+    function fill(event: Event) {
+      const choice = (event as CustomEvent<SlotChoice>).detail;
+      setResult(null);
+      setErrors({});
+      setService((current) => current || services[0].title);
+      setDate(choice.date);
+      setPeriod(periodOf(choice.time));
+      setTime(choice.time);
+    }
+    window.addEventListener(SLOT_EVENT, fill);
+    return () => window.removeEventListener(SLOT_EVENT, fill);
+  }, []);
+
+  function changeDate(value: string) {
+    setDate(value);
+    setTime("");
+    if (!openPeriods(value).some((name) => name === period)) setPeriod("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,15 +65,11 @@ export function BookingForm() {
     if (!/^[6-9]\d{9}$/.test(payload.phone)) next.phone = copy.errors.phone;
     if (!services.some((service) => service.title === payload.service))
       next.service = copy.errors.service;
-    const parsed = new Date(`${payload.date}T12:00:00`);
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(payload.date) ||
-      Number.isNaN(parsed.getTime()) ||
-      parsed.getDate() !== Number(payload.date.slice(-2)) ||
-      payload.date < today()
-    )
+    const open = openPeriods(payload.date);
+    if (!isDate(payload.date) || payload.date < indiaTime(new Date()).date)
       next.date = copy.errors.date;
-    if (!copy.slots.includes(payload.slot)) next.slot = copy.errors.slot;
+    else if (!open.length) next.date = copy.closed;
+    if (open.length && !open.some((name) => name === payload.slot)) next.slot = copy.errors.slot;
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) {
@@ -53,8 +81,7 @@ export function BookingForm() {
     setSubmitting(true);
     // TODO: Replace this simulation with a Formspree/API request and handle failures.
     await new Promise((resolve) => setTimeout(resolve, 600));
-    console.info("Booking request (concept demo)", payload);
-    setResult(payload);
+    setResult(time ? { ...payload, slot: `${payload.slot}, ${formatTime(time)}` } : payload);
     setSubmitting(false);
     busy.current = false;
   }
@@ -129,7 +156,13 @@ export function BookingForm() {
               <label htmlFor="booking-service" className="font-semibold">
                 {copy.labels.service}
               </label>
-              <select {...attributes("service")} required defaultValue="" className={inputClass}>
+              <select
+                {...attributes("service")}
+                required
+                value={service}
+                onChange={(event) => setService(event.target.value)}
+                className={inputClass}
+              >
                 <option value="">{copy.chooseService}</option>
                 {services.map((service) => (
                   <option key={service.title}>{service.title}</option>
@@ -145,8 +178,10 @@ export function BookingForm() {
                 {...attributes("date")}
                 type="date"
                 required
+                value={date}
+                onChange={(event) => changeDate(event.target.value)}
                 onFocus={(event) => {
-                  event.currentTarget.min = today();
+                  event.currentTarget.min = indiaTime(new Date()).date;
                 }}
                 className={inputClass}
               />
@@ -158,13 +193,18 @@ export function BookingForm() {
             >
               <legend className="font-semibold">{copy.labels.slot}</legend>
               <div className="mt-2 flex flex-wrap gap-x-5">
-                {copy.slots.map((slot) => (
+                {periods.map((slot) => (
                   <label key={slot} className="flex min-h-12 cursor-pointer items-center gap-2">
                     <input
                       type="radio"
                       name="slot"
                       value={slot}
                       required
+                      checked={period === slot}
+                      onChange={() => {
+                        setPeriod(slot);
+                        setTime("");
+                      }}
                       aria-describedby={errors.slot ? "slot-error" : undefined}
                       className="size-5 accent-brand"
                     />
@@ -172,6 +212,12 @@ export function BookingForm() {
                   </label>
                 ))}
               </div>
+              {!periods.length && <p className="text-sm text-muted">{copy.closed}</p>}
+              {time && (
+                <p className="text-sm font-semibold text-brand-dark">
+                  {copy.asking} {formatTime(time)}.
+                </p>
+              )}
               {error("slot")}
             </fieldset>
             <div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { site } from "@/content/site";
+import { DemoNote } from "@/components/DemoNote";
 import { Icon } from "@/components/ui/Icon";
 
 // Floating WhatsApp button on mobile. Hides while the booking form is on screen
@@ -20,10 +20,8 @@ export function WhatsAppFab() {
   }, []);
 
   return (
-    <a
-      href={site.contact.whatsappHref}
-      target="_blank"
-      rel="noopener noreferrer"
+    <DemoNote
+      note="whatsapp"
       aria-label="Chat on WhatsApp"
       aria-hidden={hidden}
       tabIndex={hidden ? -1 : undefined}
@@ -32,6 +30,6 @@ export function WhatsAppFab() {
       }`}
     >
       <Icon name="whatsapp" className="size-7" />
-    </a>
+    </DemoNote>
   );
 }

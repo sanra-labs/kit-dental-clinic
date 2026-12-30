@@ -1,4 +1,5 @@
 import { site } from "@/content/site";
+import { DemoNote } from "@/components/DemoNote";
 import { Icon } from "@/components/ui/Icon";
 
 export function ConceptBar() {
@@ -33,19 +34,19 @@ export function Footer() {
         </div>
         <div>
           <p className="font-semibold">Contact</p>
-          <ul className="mt-2 space-y-2 text-muted">
+          <ul className="mt-1 text-muted">
             <li>
-              <a
-                href={site.contact.phoneHref}
-                className="inline-flex items-center gap-2 hover:text-brand"
+              <DemoNote
+                note="call"
+                className="inline-flex min-h-11 items-center gap-2 hover:text-brand"
               >
                 <Icon name="phone" className="size-4" /> {site.contact.phone}
-              </a>
+              </DemoNote>
             </li>
             <li>
-              <a href={`mailto:${site.contact.email}`} className="hover:text-brand">
+              <DemoNote note="email" className="min-h-11 hover:text-brand">
                 {site.contact.email}
-              </a>
+              </DemoNote>
             </li>
           </ul>
         </div>

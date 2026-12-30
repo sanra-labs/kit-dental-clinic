@@ -3,6 +3,7 @@
 
 export const site = {
   name: "The Smile Studio",
+  url: "https://smile.sanralabs.com",
   shortName: "Smile Studio",
   tagline: "Gentle care. Confident smiles.",
   description:
@@ -14,8 +15,6 @@ export const site = {
   },
   contact: {
     phone: "+91 00000 00000", // placeholder – concept project
-    phoneHref: "tel:+910000000000",
-    whatsappHref: "https://wa.me/910000000000", // placeholder number
     email: "hello@example.com",
     address: "12 Sample Street, Your City",
     hours: [
@@ -37,6 +36,22 @@ export const site = {
     href: "https://sanralabs.com",
   },
 } as const;
+
+// Shown when a visitor presses a contact button: nothing here opens a real chat, call or email.
+export const demoNotes = {
+  whatsapp: {
+    title: "This is a demo",
+    text: "On a real clinic site, this button opens a WhatsApp chat with the front desk.",
+  },
+  call: {
+    title: "This is a demo",
+    text: "On a real clinic site, this button calls the front desk.",
+  },
+  email: {
+    title: "This is a demo",
+    text: "On a real clinic site, this button starts an email to the clinic.",
+  },
+};
 
 export type ServiceIcon = "checkup" | "rootCanal" | "aligners" | "implant" | "whitening" | "kids";
 
@@ -99,7 +114,7 @@ export const reasons = [
   },
   {
     title: "Slots that fit your day",
-    text: "Early mornings, evenings until 8:30 pm and Sunday appointments.",
+    text: "Mornings from 9 am, evenings until 8:30 pm and Sunday appointments.",
   },
 ];
 
@@ -189,7 +204,8 @@ export const bookingCopy = {
   },
   phoneHint: "Enter a 10-digit Indian mobile number, without +91.",
   chooseService: "Choose a service",
-  slots: ["Morning", "Afternoon", "Evening"],
+  asking: "You asked for",
+  closed: "No times left on this date. Please choose another day.",
   submit: "Request an appointment",
   submitting: "Sending request…",
   success: "Request received – we'll call you to confirm",
@@ -226,7 +242,7 @@ export const doctors: Doctor[] = [
     initials: "MR",
     qualifications: "BDS, MDS",
     specialty: "Orthodontics",
-    experience: "9 years",
+    experience: "9 years' experience",
     bio: "Meera helps patients explore braces and clear aligners with simple explanations and a treatment plan built around their daily routine.",
     tags: ["Clear aligners", "Braces", "Smile planning"],
     image: {
@@ -241,7 +257,7 @@ export const doctors: Doctor[] = [
     initials: "AM",
     qualifications: "BDS",
     specialty: "Implants & general dentistry",
-    experience: "7 years",
+    experience: "7 years' experience",
     bio: "Arjun focuses on everyday dental care and restoring missing teeth, taking time to explain each step and help patients feel at ease.",
     tags: ["Dental implants", "Preventive care", "Gentle dentistry"],
     image: {

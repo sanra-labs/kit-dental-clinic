@@ -8,29 +8,23 @@ const styles: Record<Variant, string> = {
   ghost: "border border-line bg-white text-ink hover:border-brand hover:text-brand",
 };
 
+export function buttonClass(variant: Variant = "primary", className = "") {
+  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors ${styles[variant]} ${className}`;
+}
+
 export function Button({
   href,
   variant = "primary",
   children,
   className = "",
-  external = false,
 }: {
   href: string;
   variant?: Variant;
   children: React.ReactNode;
   className?: string;
-  external?: boolean;
 }) {
-  const cls = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors ${styles[variant]} ${className}`;
-  if (external) {
-    return (
-      <a href={href} className={cls} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={buttonClass(variant, className)}>
       {children}
     </Link>
   );
