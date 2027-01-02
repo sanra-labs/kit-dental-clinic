@@ -30,6 +30,7 @@ export function BookingForm() {
   // Exact time picked in the hero. Changing the date or part of the day clears it.
   const [time, setTime] = useState("");
   const busy = useRef(false);
+  const confirmation = useRef<HTMLHeadingElement>(null);
   const periods = openPeriods(date);
 
   useEffect(() => {
@@ -45,6 +46,13 @@ export function BookingForm() {
     window.addEventListener(SLOT_EVENT, fill);
     return () => window.removeEventListener(SLOT_EVENT, fill);
   }, []);
+
+  // The form is taller than the confirmation, so bring the message into view.
+  useEffect(() => {
+    if (!result) return;
+    confirmation.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ block: "center" });
+  }, [result]);
 
   function changeDate(value: string) {
     setDate(value);
@@ -111,7 +119,13 @@ export function BookingForm() {
       <div role="status" aria-live="polite">
         {result && (
           <>
-            <h3 className="font-display text-xl font-bold text-brand-dark">{copy.success}</h3>
+            <h3
+              ref={confirmation}
+              tabIndex={-1}
+              className="font-display text-xl font-bold text-brand-dark outline-none"
+            >
+              {copy.success}
+            </h3>
             <dl className="mt-6 space-y-3">
               {(Object.keys(copy.labels) as Field[])
                 .filter((field) => result[field])
