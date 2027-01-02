@@ -27,12 +27,13 @@ Concept dental clinic website by Sanra Labs, built as a portfolio piece. Every n
 - Format with `npx prettier@3 --print-width 100 --write "src/**/*.{ts,tsx}"` before committing; avoid long single-line JSX
 - Server components by default; add `"use client"` only for interactivity, and keep client components small
 - Accessibility: one `h1` (in Hero), sections use `aria-labelledby`, buttons/links have visible text or `aria-label`, touch targets ≥ 44 px, visible focus, respect `prefers-reduced-motion`
-- No `new Date()` / `Math.random()` in server components (Cache Components is on)
-- Images: `next/image`, WebP/AVIF, explicit sizes; only AI-generated or licensed images; people shown must be fictional
+- No `new Date()` / `Math.random()` in server components: the site is a static export, so they would freeze at build time
+- Images: `next/image`, WebP, explicit sizes. Each image needs `-480`, `-640`, `-960` and `-1600` files in `public/images` (see `src/lib/image-loader.ts`); only AI-generated or licensed images; people shown must be fictional
+- Contact buttons use `DemoNote`: nothing may open a real chat, call or email
 - Never add real business names, real phone numbers, real addresses or fake testimonials/reviews
 
 ## Before opening a PR
-- `npm run build` and `npm run lint` pass with no warnings
+- `npm run build`, `npm run lint` and `npm test` pass with no warnings
 - Work on a branch named `feat/<section>`, never push to `main`
 - PR description: what changed and how it behaves at 390 px and 1280 px widths
 
